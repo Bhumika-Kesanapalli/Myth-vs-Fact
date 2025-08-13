@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Myth vs. Fact Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      max-width: 600px;
+      margin: auto;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .myth { background: #e74c3c; color: white; }
+    .fact { background: #27ae60; color: white; }
+    .next { background: #3498db; color: white; display: none; }
+    .feedback { margin-top: 20px; font-size: 18px; }
+    .score { margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2 id="statement">Loading...</h2>
+  <button class="myth" onclick="checkAnswer('Myth')">Myth</button>
+  <button class="fact" onclick="checkAnswer('Fact')">Fact</button>
+  <div class="feedback" id="feedback"></div>
+  <div class="score" id="score">Score: 0</div>
+  <button class="next" id="nextBtn" onclick="nextStatement()">Next</button>
+</div>
+
+<script>
+// ===== 110 STATEMENTS =====
+const statements = [
+  // 🧠 SCIENCE & NATURE
+  { text: "Humans only use 10% of their brains.", answer: "Myth", explanation: "Brain imaging shows that we use almost every part of the brain." },
+  { text: "Sharks existed before trees.", answer: "Fact", explanation: "Sharks have been around for over 400 million years, trees for about 350 million years." },
+  { text: "Lightning never strikes the same place twice.", answer: "Myth", explanation: "Lightning can and does strike the same place multiple times." },
+  { text: "Goldfish have a three-second memory.", answer: "Myth", explanation: "Goldfish can remember things for months." },
+  { text: "Earth is the only planet in our solar system with water.", answer: "Myth", explanation: "Water ice exists on Mars, Europa, and other bodies." },
+  { text: "Some plants can 'hear' and respond to sound.", answer: "Fact", explanation: "Studies suggest plants respond to vibrations and sounds." },
+  { text: "Camels store water in their humps.", answer: "Myth", explanation: "Their humps store fat, not water." },
+  { text: "A day on Venus is longer than a year on Venus.", answer: "Fact", explanation: "It takes Venus 243 Earth days to rotate, but 225 to orbit the Sun." },
+  { text: "Octopuses have three hearts.", answer: "Fact", explanation: "Two hearts pump blood to the gills, one to the body." },
+  { text: "Penguins live in the Arctic.", answer: "Myth", explanation: "Penguins live in the Southern Hemisphere, mostly Antarctica." },
+  { text: "Tomatoes are vegetables.", answer: "Myth", explanation: "Botanically, tomatoes are fruits." },
+  { text: "Humans share 50% of their DNA with bananas.", answer: "Fact", explanation: "Many basic genetic instructions are shared among living organisms." },
+
+  // 🏛 HISTORY
+  { text: "Napoleon Bonaparte was extremely short.", answer: "Myth", explanation: "He was about 5'6\", average height for his time." },
+  { text: "The Great Wall of China is visible from space.", answer: "Myth", explanation: "It’s too narrow and blends into the surroundings." },
+  { text: "Vikings wore horned helmets.", answer: "Myth", explanation: "No evidence shows Vikings wore horned helmets in battle." },
+  { text: "Cleopatra was Egyptian.", answer: "Myth", explanation: "She was Greek Macedonian, ruling Egypt." },
+  { text: "The first Olympic Games were held in ancient Greece.", answer: "Fact", explanation: "They began in 776 BC in Olympia." },
+  { text: "The Titanic sank in 1912.", answer: "Fact", explanation: "It sank on April 15, 1912, after hitting an iceberg." },
+  { text: "The Berlin Wall fell in 1989.", answer: "Fact", explanation: "It was officially brought down on November 9, 1989." },
+
+  // 💪 HEALTH & FITNESS
+  { text: "Cracking your knuckles causes arthritis.", answer: "Myth", explanation: "No link exists between knuckle cracking and arthritis." },
+  { text: "You need to wait an hour after eating before swimming.", answer: "Myth", explanation: "No scientific evidence supports this." },
+  { text: "Carrots improve your night vision.", answer: "Myth", explanation: "Carrots are healthy but don’t give superhuman vision." },
+  { text: "You should drink 8 glasses of water a day.", answer: "Myth", explanation: "Hydration needs vary by person and climate." },
+  { text: "Exercise boosts mental health.", answer: "Fact", explanation: "Physical activity releases endorphins, improving mood." },
+  { text: "Sleep is essential for memory.", answer: "Fact", explanation: "During sleep, the brain consolidates memories." },
+  { text: "Sugar causes hyperactivity in children.", answer: "Myth", explanation: "Studies have found no strong link between sugar and hyperactivity." },
+
+  // 🌍 GEOGRAPHY
+  { text: "Mount Everest is the tallest mountain on Earth.", answer: "Fact", explanation: "It’s the highest above sea level." },
+  { text: "Africa is a country.", answer: "Myth", explanation: "Africa is a continent with 54 countries." },
+  { text: "The Amazon River is the longest river in the world.", answer: "Myth", explanation: "The Nile is slightly longer." },
+  { text: "Russia is the largest country by land area.", answer: "Fact", explanation: "It spans over 17 million square kilometers." },
+  { text: "There are seven continents on Earth.", answer: "Fact", explanation: "Africa, Antarctica, Asia, Australia, Europe, North America, South America." },
+  { text: "Greenland is a continent.", answer: "Myth", explanation: "It’s the largest island, but part of North America." },
+
+  // 🐾 ANIMALS
+  { text: "Bats are blind.", answer: "Myth", explanation: "Bats can see and also use echolocation." },
+  { text: "Ostriches bury their heads in the sand.", answer: "Myth", explanation: "They lower their heads to avoid detection, not bury them." },
+  { text: "Sloths can hold their breath longer than dolphins.", answer: "Fact", explanation: "They can slow their heart rate and hold breath up to 40 minutes." },
+  { text: "Koalas are bears.", answer: "Myth", explanation: "Koalas are marsupials, not bears." },
+  { text: "Sharks have no bones.", answer: "Fact", explanation: "Their skeletons are made of cartilage." },
+  { text: "A group of crows is called a murder.", answer: "Fact", explanation: "It’s a poetic term for a group of crows." },
+  { text: "Pigs can't look up.", answer: "Myth", explanation: "They can, though it’s physically difficult." },
+
+  // 🌌 SPACE
+  { text: "The Sun is a star.", answer: "Fact", explanation: "It’s a medium-sized star essential for life." },
+  { text: "There is no gravity in space.", answer: "Myth", explanation: "Gravity exists everywhere, though weaker in space." },
+  { text: "One day on Mars is longer than one day on Earth.", answer: "Myth", explanation: "A Martian day is only about 40 minutes longer." },
+  { text: "Saturn could float in water.", answer: "Fact", explanation: "It’s less dense than water." },
+  { text: "The Moon is bigger than Mercury.", answer: "Myth", explanation: "Mercury is larger than Earth’s Moon." },
+  { text: "Space is completely silent.", answer: "Fact", explanation: "Sound needs a medium to travel, so space is silent." },
+
+  // 🔬 TECHNOLOGY
+  { text: "The first computer virus was created in the 1980s.", answer: "Fact", explanation: "The 'Brain' virus appeared in 1986." },
+  { text: "Mac computers can’t get viruses.", answer: "Myth", explanation: "They can, but are less targeted." },
+  { text: "Email existed before the World Wide Web.", answer: "Fact", explanation: "Email was in use in the 1970s; the web appeared in 1991." },
+  { text: "The QWERTY keyboard layout was designed to slow typists.", answer: "Myth", explanation: "It was designed to prevent typewriter jams." },
+  { text: "Bluetooth is named after a Viking king.", answer: "Fact", explanation: "It’s named after King Harald 'Bluetooth' Gormsson." },
+  { text: "You can charge your phone faster by putting it in the freezer.", answer: "Myth", explanation: "Cold can damage batteries and slow charging." },
+
+  // 🎯 RANDOM FUN
+  { text: "Bananas grow on trees.", answer: "Myth", explanation: "They grow on large plants classified as herbs." },
+  { text: "Some metals can be liquid at room temperature.", answer: "Fact", explanation: "Mercury is liquid at room temperature." },
+  { text: "Your fingernails keep growing after you die.", answer: "Myth", explanation: "Skin retracts, making nails appear longer." },
+  { text: "Fortune cookies originated in China.", answer: "Myth", explanation: "They were popularized in the United States." },
+  { text: "The Eiffel Tower grows in summer.", answer: "Fact", explanation: "Metal expands in heat, making it taller by up to 15 cm." },
+  { text: "You can see the Great Wall of China from the Moon.", answer: "Myth", explanation: "It’s not visible without aid even from low orbit." }
+];
+
+
+// ===== Shuffle Array Function =====
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+// Shuffle statements at start
+shuffleArray(statements);
+
+let currentIndex = 0;
+let score = 0;
+
+function loadStatement() {
+  const s = statements[currentIndex];
+  document.getElementById("statement").textContent = s.text;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("nextBtn").style.display = "none";
+}
+
+function checkAnswer(choice) {
+  const s = statements[currentIndex];
+  const feedback = document.getElementById("feedback");
+
+  if (choice === s.answer) {
+    score++;
+    feedback.textContent = `✅ Correct! ${s.explanation}`;
+    document.getElementById("score").textContent = `Score: ${score}`;
+    document.getElementById("nextBtn").style.display = "inline-block";
+  } else {
+    feedback.textContent = `❌ Wrong! ${s.explanation} — Game Over! Restarting...`;
+    setTimeout(() => {
+      restartGame();
+    }, 2000); // waits 2 seconds before restarting
+  }
+}
+
+function restartGame() {
+  score = 0;
+  currentIndex = 0;
+  shuffleArray(statements); // reshuffle for a fresh game
+  document.getElementById("score").textContent = `Score: ${score}`;
+  loadStatement();
+}
+
+
+
+function nextStatement() {
+  currentIndex++;
+  if (currentIndex >= statements.length) {
+    // Restart with shuffle when all used
+    shuffleArray(statements);
+    currentIndex = 0;
+  }
+  loadStatement();
+}
+
+loadStatement();
+</script>
+
+</body>
+</html>
